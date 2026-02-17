@@ -86,6 +86,55 @@ export const OnboardingDraftSchema = z
   })
   .readonly();
 
+export const OnboardingStepSchema = z.enum([
+  "PROFILE",
+  "DOCUMENT",
+  "ADDRESS",
+  "CONSENTS",
+  "REVIEW",
+]);
+
+export const OnboardingDraftUpdateSchema = z
+  .object({
+    profile: z
+      .object({
+        fullName: z.string().trim().min(1).optional(),
+        dateOfBirth: IsoDateSchema.optional(),
+        nationality: z.string().trim().length(2).optional(),
+      })
+      .readonly()
+      .optional(),
+    document: z
+      .object({
+        documentType: OnboardingDocumentTypeSchema.optional(),
+        documentNumber: z.string().trim().min(1).optional(),
+      })
+      .readonly()
+      .optional(),
+    address: z
+      .object({
+        addressLine1: z.string().trim().min(1).optional(),
+        city: z.string().trim().min(1).optional(),
+        country: z.string().trim().length(2).optional(),
+      })
+      .readonly()
+      .optional(),
+    consents: z
+      .object({
+        termsAccepted: z.boolean().optional(),
+      })
+      .readonly()
+      .optional(),
+  })
+  .readonly();
+
+export const OnboardingStateSchema = z
+  .object({
+    step: OnboardingStepSchema,
+    draft: OnboardingDraftUpdateSchema,
+  })
+  .readonly();
+
 export const LoginInputSchema = z
   .object({
     email: z.string().email(),
@@ -100,6 +149,14 @@ export const RefreshInputSchema = z
   .readonly();
 
 export const SubmitVerificationInputSchema = OnboardingDraftSchema;
+
+export const SubmitVerificationResponseSchema = z
+  .object({
+    submissionId: z.string().min(1),
+    draft: OnboardingDraftSchema,
+    verification: VerificationStatusSchema,
+  })
+  .readonly();
 
 export const ApiErrorCodeSchema = z.enum([
   "VALIDATION_ERROR",
@@ -132,6 +189,9 @@ export const ApiErrorSchema = z
 export type User = z.infer<typeof UserSchema>;
 export type Session = z.infer<typeof SessionSchema>;
 export type OnboardingDraft = z.infer<typeof OnboardingDraftSchema>;
+export type OnboardingStep = z.infer<typeof OnboardingStepSchema>;
+export type OnboardingDraftUpdate = z.infer<typeof OnboardingDraftUpdateSchema>;
+export type OnboardingState = z.infer<typeof OnboardingStateSchema>;
 export type OnboardingProfile = z.infer<typeof OnboardingProfileSchema>;
 export type OnboardingDocument = z.infer<typeof OnboardingDocumentSchema>;
 export type OnboardingAddress = z.infer<typeof OnboardingAddressSchema>;
@@ -139,6 +199,7 @@ export type OnboardingConsents = z.infer<typeof OnboardingConsentsSchema>;
 export type LoginInput = z.infer<typeof LoginInputSchema>;
 export type RefreshInput = z.infer<typeof RefreshInputSchema>;
 export type SubmitVerificationInput = z.infer<typeof SubmitVerificationInputSchema>;
+export type SubmitVerificationResponse = z.infer<typeof SubmitVerificationResponseSchema>;
 export type VerificationStatus = z.infer<typeof VerificationStatusSchema>;
 export type VerificationState = z.infer<typeof VerificationStateSchema>;
 export type ApiErrorCode = z.infer<typeof ApiErrorCodeSchema>;
