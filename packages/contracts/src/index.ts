@@ -86,6 +86,21 @@ export const OnboardingDraftSchema = z
   })
   .readonly();
 
+export const LoginInputSchema = z
+  .object({
+    email: z.string().email(),
+    password: z.string().min(1),
+  })
+  .readonly();
+
+export const RefreshInputSchema = z
+  .object({
+    refreshToken: z.string().min(1),
+  })
+  .readonly();
+
+export const SubmitVerificationInputSchema = OnboardingDraftSchema;
+
 export const ApiErrorCodeSchema = z.enum([
   "VALIDATION_ERROR",
   "BAD_REQUEST",
@@ -107,6 +122,7 @@ export const ApiErrorSchema = z
       .object({
         code: ApiErrorCodeSchema,
         message: z.string().min(1),
+        requestId: z.string().min(1).optional(),
         details: z.record(z.string(), z.unknown()).optional(),
       })
       .readonly(),
@@ -120,6 +136,9 @@ export type OnboardingProfile = z.infer<typeof OnboardingProfileSchema>;
 export type OnboardingDocument = z.infer<typeof OnboardingDocumentSchema>;
 export type OnboardingAddress = z.infer<typeof OnboardingAddressSchema>;
 export type OnboardingConsents = z.infer<typeof OnboardingConsentsSchema>;
+export type LoginInput = z.infer<typeof LoginInputSchema>;
+export type RefreshInput = z.infer<typeof RefreshInputSchema>;
+export type SubmitVerificationInput = z.infer<typeof SubmitVerificationInputSchema>;
 export type VerificationStatus = z.infer<typeof VerificationStatusSchema>;
 export type VerificationState = z.infer<typeof VerificationStateSchema>;
 export type ApiErrorCode = z.infer<typeof ApiErrorCodeSchema>;
