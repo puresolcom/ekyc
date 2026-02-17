@@ -1,0 +1,16 @@
+{
+  "name": "ekyc",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "test": "echo \"No tests configured yet\""
+  },
+  "keywords": [],
+  "author": "",
+  "license": "UNLICENSED",
+  "description": ""
+}
