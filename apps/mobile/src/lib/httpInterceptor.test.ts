@@ -67,6 +67,24 @@ describe("createAuthRetryHandler", () => {
     expect(request).not.toHaveBeenCalled();
   });
 
+  it("ensures only one refresh retry and no infinite loop across repeated 401 errors", async () => {
+    const request = vi.fn().mockResolvedValue({ data: { ok: true } });
+    const refreshSession = vi.fn().mockResolvedValue(session);
+
+    const client = { request } as unknown as AxiosInstance;
+    const handler = createAuthRetryHandler(client, {
+      getSession: () => session,
+      refreshSession,
+      onRefreshFailed: vi.fn().mockResolvedValue(undefined),
+    });
+
+    await handler(createAxiosError({ status: 401 }));
+    await expect(handler(createAxiosError({ status: 401, config: { _retry: true, headers: {} } }))).rejects.toBeTruthy();
+
+    expect(refreshSession).toHaveBeenCalledTimes(1);
+    expect(request).toHaveBeenCalledTimes(1);
+  });
+
   it("retries on TOKEN_EXPIRED code and logs out when refresh fails", async () => {
     const request = vi.fn();
     const refreshSession = vi.fn().mockResolvedValue(null);
