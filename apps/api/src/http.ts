@@ -27,19 +27,6 @@ export const parseBearerToken = (authorizationHeader: string | undefined): strin
   return token;
 };
 
-export const requireAccessToken = (req: Request): Result<string, ServiceError> => {
-  const accessToken = parseBearerToken(req.header("authorization"));
-  if (!accessToken) {
-    return err({
-      status: 401,
-      code: "UNAUTHORIZED",
-      message: "Missing or invalid bearer token",
-    });
-  }
-
-  return ok(accessToken);
-};
-
 export const requireIdempotencyKey = (req: Request): Result<string, ServiceError> => {
   const idempotencyKey = req.header("Idempotency-Key");
   if (!idempotencyKey || idempotencyKey.trim().length === 0) {

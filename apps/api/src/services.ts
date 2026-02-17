@@ -61,23 +61,6 @@ const createSession = (deps: ServiceDeps): Session =>
 
 const isExpired = (session: Session, now: Date): boolean => new Date(session.expiresAt).getTime() <= now.getTime();
 
-const getSessionByAccessToken = (
-  state: ApiState,
-  accessToken: string,
-  now: Date,
-): Result<StoredSession, ServiceError> => {
-  const session = state.sessions.find((item) => item.accessToken === accessToken);
-  if (!session) {
-    return err(tokenUnauthorized());
-  }
-
-  if (isExpired(session, now)) {
-    return err(tokenUnauthorized());
-  }
-
-  return ok(session);
-};
-
 export const login = async (
   state: ApiState,
   input: LoginInput,
@@ -137,15 +120,9 @@ export const refresh = (
 
 export const me = (
   state: ApiState,
-  accessToken: string,
-  deps: ServiceDeps,
+  userId: string,
 ): ServiceResult<Readonly<{ user: User }>> => {
-  const sessionResult = getSessionByAccessToken(state, accessToken, deps.now());
-  if (!sessionResult.ok) {
-    return sessionResult;
-  }
-
-  const user = state.users.find((item) => item.id === sessionResult.value.userId);
+  const user = state.users.find((item) => item.id === userId);
   if (!user) {
     return err(notFound("User not found"));
   }
@@ -155,17 +132,11 @@ export const me = (
 
 export const submitVerification = (
   state: ApiState,
-  accessToken: string,
+  userId: string,
   idempotencyKey: string,
   draft: OnboardingDraft,
   deps: ServiceDeps,
 ): ServiceResult<Readonly<{ submissionId: string; draft: OnboardingDraft; verification: VerificationStatus }>> => {
-  const sessionResult = getSessionByAccessToken(state, accessToken, deps.now());
-  if (!sessionResult.ok) {
-    return sessionResult;
-  }
-
-  const userId = sessionResult.value.userId;
   const idempotencyStoreKey = `${userId}:${idempotencyKey}`;
   const existingSubmission = state.submissionsByUserAndIdempotencyKey[idempotencyStoreKey];
   if (existingSubmission) {
@@ -220,15 +191,9 @@ export const submitVerification = (
 
 export const verificationStatus = (
   state: ApiState,
-  accessToken: string,
+  userId: string,
   deps: ServiceDeps,
 ): ServiceResult<Readonly<{ verification: VerificationStatus }>> => {
-  const sessionResult = getSessionByAccessToken(state, accessToken, deps.now());
-  if (!sessionResult.ok) {
-    return sessionResult;
-  }
-
-  const userId = sessionResult.value.userId;
   const existing = state.verificationByUserId[userId];
   const verification =
     existing ??
